@@ -5,10 +5,16 @@ let w = NSWindow(contentRect: NSRect(x: 300, y: 300, width: 500, height: 400), s
 w.title = "WindowSnapTestWindow"
 w.makeKeyAndOrderFront(nil)
 app.activate(ignoringOtherApps: true)
-// print frame in AX coords (top-left origin) of the primary screen, plus visible area
+// print frame in AX coords (top-left origin) of the primary screen, plus visible area of the window's screen
+var lastOutput = ""
 Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
-    let f = w.frame, vf = NSScreen.screens[0].visibleFrame, h = NSScreen.screens[0].frame.height
+    guard let primary = NSScreen.screens.first else { return }
+    let screen = w.screen ?? primary
+    let f = w.frame, vf = screen.visibleFrame, h = primary.frame.height
     let s = String(format: "%.0f %.0f %.0f %.0f | vis %.0f %.0f %.0f %.0f", f.minX, h - f.maxY, f.width, f.height, vf.minX, h - vf.maxY, vf.width, vf.height)
-    try? s.write(toFile: "/tmp/windowsnaptest_frame.txt", atomically: true, encoding: .utf8)
+    guard s != lastOutput else { return }
+    if (try? s.write(toFile: "/tmp/windowsnaptest_frame.txt", atomically: true, encoding: .utf8)) != nil {
+        lastOutput = s
+    }
 }
 app.run()
